@@ -1,17 +1,17 @@
 # Loader
 
-A lightweight Luau module loader for Roblox experiences. Loader requires a list of `ModuleScript` instances, runs a selected lifecycle method on each module, and reports which modules loaded, failed, or were skipped as backups.
+A lightweight Luau module loader for Roblox experiences. Loader processes a list of `ModuleScript` instances, requires each module, invokes a selected lifecycle method, and returns a report of the results.
 
-It is designed for projects that organize their code around shared module conventions, including Single Script Architecture (SSA).
+Designed for projects that use consistent module lifecycle conventions, including Single Script Architecture (SSA).
 
 ## Features
 
-- **Batch loading** — Load a collection of `ModuleScript` instances with one call.
-- **Lifecycle methods** — Choose which method to invoke, such as `Init` or `Start`.
-- **Timeout protection** — A module that takes too long to require or execute is marked as failed.
-- **Backup detection** — Modules ending in `.bak` are skipped and returned separately.
-- **Result reporting** — Receive separate `Loaded`, `Failed`, and `Backup` arrays.
-- **Optional verbose output** — Enable per-module progress messages.
+- **Batch loading** — Process a collection of ModuleScripts in one call.
+- **Lifecycle methods** — Choose the method to invoke, such as `Init` or `Start`.
+- **Timeout protection** — Prevent a slow require or lifecycle method from blocking the loading sequence indefinitely.
+- **Backup detection** — Skip modules whose names end with the configured backup extension.
+- **Result reporting** — Separate successfully loaded, failed, and skipped backup modules.
+- **Verbose mode** — Optionally print successful loading messages.
 
 ## Installation
 
@@ -23,14 +23,14 @@ It is designed for projects that organize their code around shared module conven
 
 ### Wally
 
-Add Loader to your project's `wally.toml`:
+Add the package to your project's `wally.toml`:
 
 ```toml
 [dependencies]
 Loader = "itsmecement/loader@1.0.0"
 ```
 
-Then run:
+Install dependencies:
 
 ```sh
 wally install
@@ -38,9 +38,9 @@ wally install
 
 ## Usage
 
-Each module passed to Loader must return a table containing the lifecycle method you want to call.
+Every module passed to Loader must return a table containing the lifecycle method you want to invoke.
 
-For example, a module might look like this:
+Example module:
 
 ```lua
 local Module = {}
@@ -56,7 +56,7 @@ end
 return Module
 ```
 
-Load all modules in a folder and run their `Init` method:
+Load modules and run their `Init` method:
 
 ```lua
 local Loader = require(path.to.Loader)
@@ -72,52 +72,50 @@ print("Failed:", result.Failed)
 print("Backups:", result.Backup)
 ```
 
-You can then pass the successfully loaded modules to another lifecycle pass:
+Run the next lifecycle stage only for modules that passed the previous stage:
 
 ```lua
 local startResult = Loader.Load(result.Loaded, "Start", true)
 ```
 
-Passing `result.Loaded` means modules that failed during the previous pass are not retried automatically.
-
 ## API
 
 ### `Loader.Load(modules, method, verboseMode?)`
 
-Loads each module in the supplied array and invokes the requested method.
+Requires each module, checks its returned value, and invokes the requested method.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `modules` | `{ModuleScript}` | ModuleScripts to process. |
+| `modules` | `{ModuleScript}` | Modules to process. |
 | `method` | `string` | Name of the function to call on each module's returned table. |
-| `verboseMode` | `boolean?` | When true, prints successful loading messages. |
+| `verboseMode` | `boolean?` | Enables successful-load messages when true. |
 
-Returns a table containing:
+The function returns:
 
 | Field | Type | Description |
 |---|---|---|
-| `Loaded` | `{ModuleScript}` | Modules whose require and lifecycle method both completed successfully. |
-| `Failed` | `{ModuleScript}` | Modules that failed to require, returned a non-table value, lacked the requested method, errored, or timed out. |
+| `Loaded` | `{ModuleScript}` | Modules whose require and lifecycle method completed successfully. |
+| `Failed` | `{ModuleScript}` | Modules that failed to require, returned a non-table, lacked the requested method, errored, or timed out. |
 | `Backup` | `{ModuleScript}` | Modules skipped because their names end with the configured backup extension. |
 
 ## Configuration
 
-The current defaults are defined near the top of `Loader.luau`:
+The following settings are defined near the top of `Loader.luau`:
 
 | Setting | Default | Description |
 |---|---:|---|
-| `Timeout` | `4` | Maximum time in seconds for both `require()` and the lifecycle method. |
-| `BackupExtension` | `".bak"` | Name suffix used to identify backup modules. |
+| `Timeout` | `4` | Time limit in seconds for both `require()` and the lifecycle method. |
+| `BackupExtension` | `".bak"` | Suffix used to identify backup modules. |
 
-Change these values in the module source if your project needs different behavior.
+Edit these values in the module source to change the defaults.
 
-## Notes
+## Behavior and limitations
 
 - The requested lifecycle method is called without arguments.
 - A module must return a table.
-- A missing lifecycle method is treated as a failure.
-- Timed-out work is cancelled by Loader.
-- Backup modules are skipped; they are not required.
+- A missing or non-function lifecycle method is treated as a failure.
+- Backup modules are skipped and are not required.
+- Modules are processed sequentially.
 
 ## License
 
