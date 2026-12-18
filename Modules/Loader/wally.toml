@@ -1,0 +1,8 @@
+[package]
+name = "itsmecement/loader"
+description = "A simple loader module for single script architecture games."
+version = "1.0.0"
+license = "MIT"
+authors = ["Cement"]
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
