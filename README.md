@@ -1,23 +1,34 @@
--# This page is under development. Some documentations might be missing.
-
 # rbx-utils
 
-A collection of reusable Luau utilities and modules for Roblox Studio development
+A collection of reusable Luau utilities and modules for Roblox Studio development.
 
 ## Modules
 
-| Module | Description |
-|---|---|
-| [ModuleRelocator](Modules/ModuleRelocator/) | An advanced auto architecturing tool for server code preservation. |
-| [Loader](Modules/Loader/) | A reusable module loader. |
-| [State](Modules/State/) | A simple, reusable state class. |
+| Module | Description | Wally package |
+|---|---|---|
+| [Loader](Modules/Loader/) | A lightweight module loader with lifecycle methods, timeouts, and execution reports. | `itsmecement/loader` |
+| [State](Modules/State/) | A reusable state utility for Roblox experiences. | `itsmecement/state` |
+| [ModuleRelocator](Modules/ModuleRelocator/) | Relocates tagged server modules while preserving their original require paths. | `itsmecement/module-relocator` |
 
-## Installation
+## Wally
 
-Download the desired `.rbxm` file and import it into Roblox Studio.
+Each module directory is an independent Wally package. Change into the desired module directory and publish it:
+
+```sh
+cd Modules/Loader
+wally login
+wally package --list
+wally publish
+```
+
+Repeat for `Modules/State` and `Modules/ModuleRelocator`.
+
+The `itsmecement` scope must be claimed by the GitHub account used to authenticate with Wally before publishing. The first successful publish can claim an unclaimed scope when the account name matches the scope. Package versions are immutable; increment the version in `wally.toml` for subsequent releases.
+
+## Manual installation
+
+Each module's README contains manual installation instructions.
 
 ## Author
 
 Developed by [itsmecement](https://github.com/itsmecement).
-[Discord](https://discord.com/users/521726010081935370)
-[Roblox](https://www.roblox.com/users/1052680344/profile)

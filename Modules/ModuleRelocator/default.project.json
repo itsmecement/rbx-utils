@@ -1,0 +1,6 @@
+{
+  "name": "ModuleRelocator",
+  "tree": {
+    "$path": "src"
+  }
+}

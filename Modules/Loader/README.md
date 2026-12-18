@@ -8,33 +8,50 @@ Designed for projects that use consistent module lifecycle conventions, includin
 
 - **Batch loading** — Process a collection of ModuleScripts in one call.
 - **Lifecycle methods** — Choose the method to invoke, such as `Init` or `Start`.
-- **Timeout protection** — Prevent a slow require or lifecycle method from blocking the loading sequence indefinitely.
+- **Timeout protection** — Apply a time limit to both `require()` and lifecycle calls.
 - **Backup detection** — Skip modules whose names end with the configured backup extension.
-- **Result reporting** — Separate successfully loaded, failed, and skipped backup modules.
+- **Result reporting** — Separate loaded, failed, and skipped backup modules.
 - **Verbose mode** — Optionally print successful loading messages.
 
 ## Installation
 
-### Roblox Studio
-
-1. Download [`Loader.luau`](./Loader.luau).
-2. Insert it into your experience as a `ModuleScript`.
-3. Require it from your bootstrap script.
-
 ### Wally
 
-Add the package to your project's `wally.toml`:
+Add Loader to your project's `wally.toml`:
 
 ```toml
 [dependencies]
 Loader = "itsmecement/loader@1.0.0"
 ```
 
-Install dependencies:
+Then install dependencies:
 
 ```sh
 wally install
 ```
+
+Map the package's `src` directory in your Rojo project. For example:
+
+```json
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Packages": {
+        "$path": "Packages"
+      }
+    }
+  }
+}
+```
+
+The exact package path depends on how your project maps Wally's installed packages.
+
+### Manual
+
+Download [`src/init.luau`](./src/init.luau) and insert it into Roblox Studio as a `ModuleScript`.
 
 ## Usage
 
@@ -100,7 +117,7 @@ The function returns:
 
 ## Configuration
 
-The following settings are defined near the top of `Loader.luau`:
+The following settings are defined near the top of `src/init.luau`:
 
 | Setting | Default | Description |
 |---|---:|---|
