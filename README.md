@@ -6,7 +6,7 @@ A collection of reusable Luau utilities and modules for Roblox Studio developmen
 
 | Module | Description | Wally package |
 |---|---|---|
-| [Loader](Modules/Loader/) | A lightweight module loader with lifecycle methods, timeouts, and execution reports. | `itsmecement/loader` |
+| [Loadr](Modules/Loadr/) | Loads ModuleScripts, runs a selected method, and reports failures. | `itsmecement/loadr` |
 | [State](Modules/State/) | A reusable state utility for Roblox experiences. | `itsmecement/state` |
 | [ModuleRelocator](Modules/ModuleRelocator/) | Relocates tagged server modules while preserving their original require paths. | `itsmecement/module-relocator` |
 
@@ -15,15 +15,12 @@ A collection of reusable Luau utilities and modules for Roblox Studio developmen
 Each module directory is an independent Wally package. Change into the desired module directory and publish it:
 
 ```sh
-cd Modules/Loader
+cd Modules/Loadr
 wally login
-wally package --list
 wally publish
 ```
 
-Repeat for `Modules/State` and `Modules/ModuleRelocator`.
-
-The `itsmecement` scope must be claimed by the GitHub account used to authenticate with Wally before publishing. The first successful publish can claim an unclaimed scope when the account name matches the scope. Package versions are immutable; increment the version in `wally.toml` for subsequent releases.
+Package versions are immutable; increment the version in `wally.toml` for subsequent releases.
 
 ## Manual installation
 
