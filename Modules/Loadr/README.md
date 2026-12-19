@@ -8,7 +8,7 @@ Add Loadr to your project's `wally.toml`:
 
 ```toml
 [dependencies]
-Loadr = "itsmecement/loadr@1.0.0"
+Loadr = "itsmecement/loadr@1.0.1"
 ```
 
 Then run:
@@ -38,7 +38,7 @@ Edit `src/SETTINGS.luau`:
 | Setting | Default | Description |
 | --- | --- | --- |
 | `timeout` | `4` | Maximum time in seconds for requiring a module and running its method. |
-| `ignoredExtensions` | `{".bak"}` | Module name suffixes to skip. |
+| `ignoredExtensions` | `{".bak", ".config"}` | Module name suffixes to skip. |
 
 ## Results
 
