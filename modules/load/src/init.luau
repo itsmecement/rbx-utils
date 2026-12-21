@@ -1,24 +1,23 @@
 --[[
-       ___      _______  _______  _____    _____
-      /  /     / ___  / /  __  / / ___ \  /  _  |
-     /  /___  / /__/ / /  __  / / /__/ / /  -- /
-    /______/ /______/ /__/ /_/ /______/ /__/\__\ v1.0.0
+       ___      _______  _______  _____
+      /  /     / ___  / /  __  / / ___ \
+     /  /___  / /__/ / /  __  / / /__/ /
+    /______/ /______/ /__/ /_/ /______/ v1.0.0
 
     Made by Cement with <3
-    Discord: itsme.cement
-    Roblox: Tugrul_BlackEagle
+    Github: @itsmecement
 
     -----------------------------------------------------------------------------------------------
 
     How to use:
-        - require(path.to.Load) and use Load({ModuleScript})
+        - require(path.to.Load) and use Load(modules:{ModuleScript}, method:string, verbose:boolean)
 
     Example Code:
     ```luau
         local Load = require "@game/ReplicatedStorage/Packages/Load"
 
         local init = Load(
-            workspace.Folder:GetChildren(),
+            workspace.Folder:GetChildren()::{ModuleScript},
             "init",
             true
         )
@@ -40,11 +39,15 @@
 
 --!strict
 
---// Variables
-const SETTINGS = require "@self/SETTINGS"
-
---// Functions
-const function echo(
+--// Consraints
+const SETTINGS = {
+    timeout = 4,
+    ignoredExtensions = {
+        ".bak",
+        ".config",
+    },
+}
+const echo = function(
     rank: ("print"|"warn")?,
     ...
 )
