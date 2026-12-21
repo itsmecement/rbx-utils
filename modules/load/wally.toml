@@ -1,7 +1,7 @@
 [package]
 name = "itsmecement/load"
 description = "A lightweight Luau module loader with timeouts and execution reporting."
-version = "1.0.0"
+version = "1.0.1"
 license = "MIT"
 authors = ["Cement"]
 registry = "https://github.com/UpliftGames/wally-index"
