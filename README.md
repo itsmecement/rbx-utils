@@ -10,17 +10,22 @@ A collection of reusable Luau utilities and modules for Roblox Studio developmen
 | [State](modules/state/) | A reusable state utility for Roblox experiences. | `itsmecement/state` |
 | [Relocate](modules/relocate/) | Relocates tagged server modules while preserving their original require paths. | `itsmecement/relocate` |
 
-## Wally
+## Installation
 
-Each module directory is an independent Wally package. Change into the desired module directory and publish it:
+Each module is available as an independent Wally package. Add the package(s) you need to your project's `wally.toml`:
 
-```sh
-cd modules/load
-wally login
-wally publish
+```toml
+[dependencies]
+Load = "itsmecement/load@1.0.0"
+State = "itsmecement/state@1.0.0"
+Relocate = "itsmecement/relocate@1.0.0"
 ```
 
-Package versions are immutable; increment the version in `wally.toml` for subsequent releases.
+Remove any dependencies you do not need, then run:
+
+```sh
+wally install
+```
 
 ## Manual installation
 
