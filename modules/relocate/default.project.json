@@ -1,0 +1,6 @@
+{
+  "name": "Relocate",
+  "tree": {
+    "$path": "src"
+  }
+}

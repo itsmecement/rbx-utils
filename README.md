@@ -6,16 +6,16 @@ A collection of reusable Luau utilities and modules for Roblox Studio developmen
 
 | Module | Description | Wally package |
 |---|---|---|
-| [Loadr](Modules/Loadr/) | Loads ModuleScripts, runs a selected method, and reports failures. | `itsmecement/loadr` |
-| [State](Modules/State/) | A reusable state utility for Roblox experiences. | `itsmecement/state` |
-| [ModuleRelocator](Modules/ModuleRelocator/) | Relocates tagged server modules while preserving their original require paths. | `itsmecement/module-relocator` |
+| [Load](modules/load/) | Loads ModuleScripts, runs a selected method, and reports failures. | `itsmecement/load` |
+| [State](modules/state/) | A reusable state utility for Roblox experiences. | `itsmecement/state` |
+| [Relocate](modules/relocate/) | Relocates tagged server modules while preserving their original require paths. | `itsmecement/relocate` |
 
 ## Wally
 
 Each module directory is an independent Wally package. Change into the desired module directory and publish it:
 
 ```sh
-cd Modules/Loadr
+cd modules/load
 wally login
 wally publish
 ```
