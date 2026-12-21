@@ -18,6 +18,8 @@ Each module is available as an independent Wally package. Add the package(s) you
 [dependencies]
 Load = "itsmecement/load@1.0.0"
 State = "itsmecement/state@1.0.0"
+
+[server-dependencies]
 Relocate = "itsmecement/relocate@1.0.0"
 ```
 
