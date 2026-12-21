@@ -39,7 +39,7 @@
 
 --!strict
 
---// Consraints
+--// Constants
 const SETTINGS = {
     timeout = 4,
     ignoredExtensions = {
