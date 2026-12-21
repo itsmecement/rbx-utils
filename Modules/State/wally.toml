@@ -1,9 +1,0 @@
-[package]
-name = "itsmecement/state"
-description = "A reusable state utility for Roblox experiences."
-version = "1.0.0"
-license = "MIT"
-authors = ["Cement"]
-registry = "https://github.com/UpliftGames/wally-index"
-realm = "shared"
-repository = "https://github.com/itsmecement/rbx-utils"

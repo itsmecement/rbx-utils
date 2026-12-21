@@ -1,9 +1,0 @@
-[package]
-name = "itsmecement/loadr"
-description = "A lightweight Luau module loader with timeouts and execution reporting."
-version = "1.0.1"
-license = "MIT"
-authors = ["Cement"]
-registry = "https://github.com/UpliftGames/wally-index"
-realm = "shared"
-repository = "https://github.com/itsmecement/rbx-utils"
