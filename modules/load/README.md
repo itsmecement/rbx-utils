@@ -33,7 +33,7 @@ print("Failed:", #init.failed + #start.failed)
 
 ## Configuration
 
-Edit `src/SETTINGS.luau`:
+Edit the `SETTINGS` constraint:
 
 | Setting | Default | Description |
 | --- | --- | --- |
