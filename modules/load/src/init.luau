@@ -2,7 +2,7 @@
        ___      _______  _______  _____
       /  /     / ___  / /  __  / / ___ \
      /  /___  / /__/ / /  __  / / /__/ /
-    /______/ /______/ /__/ /_/ /______/ v1.1.0
+    /______/ /______/ /__/ /_/ /______/ v1.1.1
 
     Made by Cement with <3
     Github: @itsmecement
@@ -35,9 +35,9 @@ return function(
 	verbose: boolean?
 )
 	-- apply given config and validate or apply defaults
-	const sessionConfig = {
-		timeout = math.clamp(config and config.timeout or 5, 0.1, math.huge) :: number,
-		ignoredSuffixes = config and config.ignoredSuffixes or {".bak", ".backup"} :: { string },
+	config = {
+		timeout = math.clamp(config and config.timeout or 5, 0.1, math.huge),
+		ignoredSuffixes = config and config.ignoredSuffixes or {".bak", ".backup"},
 	}
 
 	-- setup
@@ -58,7 +58,7 @@ return function(
 		if module.Name == ".config" then continue end
 
 		local isIgnored = false
-		for _, suffix in sessionConfig.ignoredSuffixes do
+		for _, suffix in config.ignoredSuffixes do
 			if module.Name:sub(-#suffix) == suffix then
 				isIgnored = true
 				break
@@ -114,7 +114,7 @@ return function(
 		end)
 
 		-- timeout loop (total of require and method call)
-		while not completed and os.clock() - start < sessionConfig.timeout do
+		while not completed and os.clock() - start < config.timeout do
 			task.wait()
 		end
 
@@ -125,7 +125,7 @@ return function(
 			table.insert(failed, module)
 
 			echo("warn",
-				`Timed out loading "{module:GetFullName()}" (>{sessionConfig.timeout}s)`
+				`Timed out loading "{module:GetFullName()}" (>{config.timeout}s)`
 			)
 
 			continue

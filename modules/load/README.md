@@ -8,7 +8,7 @@ Add Load to your project's `wally.toml`:
 
 ```toml
 [dependencies]
-Load = "itsmecement/load@1.1.0"
+Load = "itsmecement/load@1.1.1"
 ```
 
 Then run:
