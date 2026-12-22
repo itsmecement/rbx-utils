@@ -16,7 +16,7 @@ Each module is available as an independent Wally package. Add the package(s) you
 
 ```toml
 [dependencies]
-Load = "itsmecement/load@1.0.0"
+Load = "itsmecement/load@1.1.0"
 State = "itsmecement/state@1.0.0"
 
 [server-dependencies]

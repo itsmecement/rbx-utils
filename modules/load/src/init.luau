@@ -2,176 +2,163 @@
        ___      _______  _______  _____
       /  /     / ___  / /  __  / / ___ \
      /  /___  / /__/ / /  __  / / /__/ /
-    /______/ /______/ /__/ /_/ /______/ v1.0.1
+    /______/ /______/ /__/ /_/ /______/ v1.1.0
 
     Made by Cement with <3
     Github: @itsmecement
-
-    -----------------------------------------------------------------------------------------------
-
-    How to use:
-        - require(path.to.Load) and use Load(modules:{ModuleScript}, method:string, verbose:boolean)
-
-    Example Code:
-    ```luau
-        local Load = require "@game/ReplicatedStorage/Packages/Load"
-
-        local init = Load(
-            workspace.Folder:GetChildren()::{ModuleScript},
-            "init",
-            true
-        )
-        local start = Load(
-            init.loaded,
-            "start",
-            true
-        )
-        print("Start Results:", {
-            Loaded = #start.loaded,
-            Failed = #init.failed+#start.failed
-        })
-    ```
-
-    Notes:
-        - Timed out modules will still continue their threads in the background.
-          There is no way to kill a require() thread in Luau. (12-19-2026)
 ]]
 
 --!strict
 
---// Constants
-const SETTINGS = {
-    timeout = 4,
-    ignoredExtensions = {
-        ".bak",
-        ".config",
-    },
-}
+--// Helpers
 const echo = function(
-    rank: ("print"|"warn")?,
-    ...
+	rank: ("print"|"warn"),
+	...
 )
-    rank = rank or "print"
-
-    if rank == "print" then
-        print(`[${script.Name}]`, ...)
-    elseif rank == "warn" then
-        warn(`[${script.Name}]`, ...)
-    end
+	const output = `[{script.Name}] {...}`
+	
+	if rank == "print" then
+		print(output)
+	elseif rank == "warn" then
+		warn(output)
+	end
 end
 
 --// Main
 return function(
-    modules: { ModuleScript },
-    method: string,
-    verbose: boolean?
+	modules: { ModuleScript },
+	method: string,
+	config: {
+		timeout: number?,
+		ignoredSuffixes: { string }?
+	}?,
+	verbose: boolean?
 )
-    local sessionId = Random.new():NextInteger(100000, 999999)
+	-- apply given config and validate or apply defaults
+	const sessionConfig = {
+		timeout = math.clamp(config and config.timeout or 5, 0.1, math.huge) :: number,
+		ignoredSuffixes = config and config.ignoredSuffixes or {".bak", ".backup"} :: { string },
+	}
 
-    if verbose then
-        echo("print",
-            `Loading modules... [id:${sessionId}]`
-        )
-    end
+	-- setup
+	const sessionId = Random.new():NextInteger(100000, 999999)
 
-    local loaded: { ModuleScript } = {}
-    local failed: { ModuleScript } = {}
+	if verbose then
+		echo("print",
+			`Loading modules... [id:{sessionId}]`
+		)
+	end
 
-    for _, module in modules do
+	local loaded: { ModuleScript } = {}
+	local failed: { ModuleScript } = {}
 
-        -- filter name extensions
-        local isIgnored = false
-        for _, extension in SETTINGS.ignoredExtensions do
-            if module.Name:sub(-#extension) == extension then
-                isIgnored = true
-                break
-            end
-        end
-        if isIgnored then continue end
+	-- start
+	for _, module in modules do
+		-- filtering
+		if module.Name == ".config" then continue end
 
-        const start = os.clock()
-        local completed = false
-        local success = false
-        local errorMessage: string?
+		local isIgnored = false
+		for _, suffix in sessionConfig.ignoredSuffixes do
+			if module.Name:sub(-#suffix) == suffix then
+				isIgnored = true
+				break
+			end
+		end
+		if isIgnored then continue end
+		
+		if verbose then
+			echo("print",
+				`Loading "{module:GetFullName()}"`
+			)
+		end
 
-        task.spawn(function()
-            local requireSuccess, required = pcall(require, module)
-            if not requireSuccess then
-                errorMessage = tostring(required)
-                completed = true
-                return
-            end
+		const start = os.clock()
+		local completed = false
+		local success = false
+		local errorMessage: string?
 
-            -- return existence check
-            if typeof(required) ~= "table" then
-                errorMessage = "Module did not return a table"
-                completed = true
-                return
-            end
+		task.spawn(function()
+			-- catch require error
+			const requireSuccess, required = pcall(require, module)
+			if not requireSuccess then
+				errorMessage = tostring(required)
+				completed = true
+				return
+			end
 
-            local callback = required[method]
+			-- check return type
+			if typeof(required) ~= "table" then
+				errorMessage = "Module did not return a table"
+				completed = true
+				return
+			end
 
-            -- method existence check
-            if typeof(callback) ~= "function" then
-                errorMessage = `Method "${method}" not found`
-                completed = true
-                return
-            end
+			local callback = required[method]
 
-            -- catch thread err
-            local methodSuccess, methodError = pcall(callback, required)
-            if not methodSuccess then
-                errorMessage = tostring(methodError)
-                completed = true
-                return
-            end
+			-- check method existence
+			if typeof(callback) ~= "function" then
+				errorMessage = `Method "{method}" not found`
+				completed = true
+				return
+			end
 
-            success, completed = true, true
-        end)
+			-- catch thread error
+			local methodSuccess, methodError = pcall(callback, required)
+			if not methodSuccess then
+				errorMessage = tostring(methodError)
+				completed = true
+				return
+			end
 
-        -- time out (total of require and method call)
-        while not completed and os.clock() - start < SETTINGS.timeout do
-            task.wait()
-        end
+			success, completed = true, true
+		end)
 
-        -- results
-        const formattedTime = string.format("%.3f", os.clock()-start)
+		-- timeout loop (total of require and method call)
+		while not completed and os.clock() - start < sessionConfig.timeout do
+			task.wait()
+		end
 
-        if not completed then
-            table.insert(failed, module)
+		const elapsed = string.format("%.3f", os.clock()-start)
 
-            echo("warn",
-                `Timeout "${module:GetFullName()}" (>${SETTINGS.timeout}s)`
-            )
+		-- fail (timeout)
+		if not completed then
+			table.insert(failed, module)
 
-            continue
-        end
-        if not success then
-            table.insert(failed, module)
+			echo("warn",
+				`Timed out loading "{module:GetFullName()}" (>{sessionConfig.timeout}s)`
+			)
 
-            echo("warn",
-                `Failed "${module:GetFullName()}" (${formattedTime}s):\n> ${errorMessage} <`
-            )
+			continue
+		end
 
-            continue
-        end
+		-- fail (error)
+		if not success then
+			table.insert(failed, module)
 
-        table.insert(loaded, module)
-        if verbose then
-            echo("print",
-                `Loaded "${module:GetFullName()}" in ${formattedTime}s`
-            )
-        end
-    end
+			echo("warn",
+				`Failed loading "{module:GetFullName()}" after {elapsed}s: {errorMessage}`
+			)
 
-    if verbose then
-        echo("print",
-            `Done! [id:${sessionId}]`
-        )
-    end
+			continue
+		end
 
-    return {
-        loaded = loaded,
-        failed = failed,
-    }
+		-- success
+		table.insert(loaded, module)
+		if verbose then
+			echo("print",
+				`Loaded "{module:GetFullName()}" in {elapsed}s`
+			)
+		end
+	end
+
+	if verbose then
+		echo("print",
+			`Done! [id:{sessionId}]`
+		)
+	end
+
+	return {
+		loaded = loaded,
+		failed = failed,
+	}
 end
