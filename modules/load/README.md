@@ -29,10 +29,10 @@ Load(
         timeout: number? -- default: 5
     }?, -- default: (exists the table data included)
     verbose: boolean? -- default: false
-): () -> ({
+) :: {
     loaded: { ModuleScript },
     failed: { ModuleScript },
-})
+}
 ```
 
 ## Notes
