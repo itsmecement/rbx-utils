@@ -1,6 +1,6 @@
 # Load
 
-A lightweight Luau module loader that requires modules, runs a selected method, and reports the results.
+A lightweight module loader with timeout and execution reporting.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Add Load to your project's `wally.toml`:
 
 ```toml
 [dependencies]
-Load = "itsmecement/load@1.1.1"
+Load = "itsmecement/load@1.2.0"
 ```
 
 Then run:
@@ -24,10 +24,7 @@ Input and Output:
 Load(
     modules: { ModuleScript },
     method: string,
-    config: {
-        ignoredSuffixes: { string }?, -- default: {".bak", ".backup}
-        timeout: number? -- default: 5
-    }?, -- default: (exists the table data included)
+    timeout: number?, -- default: 5
     verbose: boolean? -- default: false
 ) :: {
     loaded: { ModuleScript },

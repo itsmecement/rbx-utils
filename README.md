@@ -6,7 +6,7 @@ A collection of reusable Luau utilities and modules for Roblox Studio developmen
 
 | Module | Description | Wally package | Realm
 |---|---|---|---|
-| [Load](modules/load/) | Loads ModuleScripts, runs a selected method, and reports failures. | `itsmecement/load` | shared
+| [Load](modules/load/) | A lightweight module loader with timeout and execution reporting. | `itsmecement/load` | shared
 | [State](modules/state/) | A reusable state utility for Roblox experiences. | `itsmecement/state` | shared
 | [Relocate](modules/relocate/) | Relocates tagged server modules while preserving their original require paths. | `itsmecement/relocate` | server
 

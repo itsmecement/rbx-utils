@@ -2,7 +2,7 @@
        ___      _______  _______  _____
       /  /     / ___  / /  __  / / ___ \
      /  /___  / /__/ / /  __  / / /__/ /
-    /______/ /______/ /__/ /_/ /______/ v1.1.1
+    /______/ /______/ /__/ /_/ /______/ v1.2.0
 
     Made by Cement with <3
     Github: @itsmecement
@@ -16,7 +16,6 @@ const echo = function(
 	...
 )
 	const output = `[{script.Name}] {...}`
-	
 	if rank == "print" then
 		print(output)
 	elseif rank == "warn" then
@@ -28,19 +27,11 @@ end
 return function(
 	modules: { ModuleScript },
 	method: string,
-	config: {
-		timeout: number?,
-		ignoredSuffixes: { string }?
-	}?,
+	timeout: number?,
 	verbose: boolean?
 )
-	-- apply given config and validate or apply defaults
-	config = {
-		timeout = math.clamp(config and config.timeout or 5, 0.1, math.huge),
-		ignoredSuffixes = config and config.ignoredSuffixes or {".bak", ".backup"},
-	}
-
 	-- setup
+	timeout = math.clamp(timeout or 5, 0.1, math.huge)
 	const sessionId = Random.new():NextInteger(100000, 999999)
 
 	if verbose then
@@ -57,18 +48,9 @@ return function(
 		-- filtering
 		if module.Name == ".config" then continue end
 
-		local isIgnored = false
-		for _, suffix in config.ignoredSuffixes do
-			if module.Name:sub(-#suffix) == suffix then
-				isIgnored = true
-				break
-			end
-		end
-		if isIgnored then continue end
-		
 		if verbose then
 			echo("print",
-				`Loading "{module:GetFullName()}"`
+				`Loading "{module.Name}"... ({module:GetFullName()})`
 			)
 		end
 
@@ -88,7 +70,7 @@ return function(
 
 			-- check return type
 			if typeof(required) ~= "table" then
-				errorMessage = "Module did not return a table"
+				errorMessage = `Module did not return a table`
 				completed = true
 				return
 			end
@@ -114,7 +96,7 @@ return function(
 		end)
 
 		-- timeout loop (total of require and method call)
-		while not completed and os.clock() - start < config.timeout do
+		while not completed and os.clock() - start < timeout do
 			task.wait()
 		end
 
@@ -125,7 +107,7 @@ return function(
 			table.insert(failed, module)
 
 			echo("warn",
-				`Timed out loading "{module:GetFullName()}" (>{config.timeout}s)`
+				`Timed out loading "{module.Name}" after {timeout}s ({module:GetFullName()})`
 			)
 
 			continue
@@ -136,7 +118,7 @@ return function(
 			table.insert(failed, module)
 
 			echo("warn",
-				`Failed loading "{module:GetFullName()}" after {elapsed}s: {errorMessage}`
+				`Failed loading "{module.Name}" after {elapsed}s: {errorMessage} ({module:GetFullName()})`
 			)
 
 			continue
@@ -146,7 +128,7 @@ return function(
 		table.insert(loaded, module)
 		if verbose then
 			echo("print",
-				`Loaded "{module:GetFullName()}" in {elapsed}s`
+				`Successfully loaded "{module.Name}" in {elapsed}s ({module:GetFullName()})`
 			)
 		end
 	end
