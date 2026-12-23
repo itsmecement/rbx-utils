@@ -25,10 +25,10 @@ Load(
     modules: { ModuleScript },
     method: string,
     timeout: number?, -- default: 5
-    verbose: boolean? -- default: false
+    verbose: boolean? -- default: nil
 ) :: {
     loaded: { ModuleScript },
-    failed: { ModuleScript },
+    failed: { ModuleScript }
 }
 ```
 
